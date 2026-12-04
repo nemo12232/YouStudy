@@ -16,5 +16,5 @@ captures/
 .DS_Store
 replay_pid*.log
 
-# Publish root release APK directly on GitHub
-!YouStudy-v1.0.apk
+# Keep release APKs out of Git history (published via GitHub Releases)
+*.apk
