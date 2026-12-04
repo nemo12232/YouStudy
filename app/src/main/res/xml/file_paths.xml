@@ -3,4 +3,7 @@
     <cache-path
         name="ocr_camera_cache"
         path="ocr_photos/" />
+    <cache-path
+        name="app_updates"
+        path="updates/" />
 </paths>

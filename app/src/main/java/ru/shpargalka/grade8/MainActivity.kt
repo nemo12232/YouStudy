@@ -15,8 +15,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import ru.shpargalka.grade8.data.updater.AppUpdateManager
 import ru.shpargalka.grade8.ui.ShpargalkaViewModel
 import ru.shpargalka.grade8.ui.screens.HomeScreen
 import ru.shpargalka.grade8.ui.screens.ParagraphScreen
@@ -51,7 +54,12 @@ private fun YouStudyApp(
     viewModel: ShpargalkaViewModel = viewModel()
 ) {
     val navController = rememberNavController()
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        AppUpdateManager.checkForUpdatesOnLaunch(context, BuildConfig.VERSION_NAME)
+    }
     val offsetSpring = remember {
         spring<IntOffset>(dampingRatio = 0.82f, stiffness = 350f)
     }

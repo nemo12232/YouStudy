@@ -10,6 +10,7 @@ import ru.shpargalka.grade8.data.calculator.ThermalProcessEngine
 import ru.shpargalka.grade8.data.chemistry.ChemistryAnalysisEngine
 import ru.shpargalka.grade8.data.chemistry.ChemistryMathEngine
 import ru.shpargalka.grade8.data.chemistry.ReactionType
+import ru.shpargalka.grade8.data.model.AppUpdateParser
 import ru.shpargalka.grade8.data.model.Paragraph
 import ru.shpargalka.grade8.data.model.ProgressBackup
 import ru.shpargalka.grade8.data.model.ReviewReason
@@ -367,5 +368,42 @@ class YouStudyCoreEnginesTest {
         val qwenPrompt = LocalAiManager.buildChatPrompt("Qwen2.5-0.5B-Instruct_q8.task", aiCtx, "Объясни проще")
         assertTrue(qwenPrompt.contains("<|im_start|>system"))
         assertTrue(qwenPrompt.contains(sampleParagraph.title))
+    }
+
+    @Test
+    fun testAppUpdateParserAndVersionComparison() {
+        assertTrue(AppUpdateParser.isNewerVersion("v1.1", "1.0"))
+        assertTrue(AppUpdateParser.isNewerVersion("v1.10", "1.2"))
+        assertTrue(AppUpdateParser.isNewerVersion("2.0", "1.9.9"))
+        assertEquals(false, AppUpdateParser.isNewerVersion("v1.0", "1.0"))
+        assertEquals(false, AppUpdateParser.isNewerVersion("v0.9", "1.0"))
+
+        val releaseJson = """
+            {
+              "tag_name": "v1.1",
+              "body": "- Новые задачи\n- Ускорен офлайн OCR",
+              "draft": false,
+              "prerelease": false,
+              "assets": [
+                {
+                  "name": "YouStudy.apk",
+                  "browser_download_url": "https://github.com/nemo12232/YouStudy/releases/download/v1.1/YouStudy.apk",
+                  "size": 40299072
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val parsed = AppUpdateParser.parseReleaseJson(releaseJson, "1.0")
+        assertEquals("v1.1", parsed?.tagName)
+        assertEquals("1.1", parsed?.cleanVersion)
+        assertEquals(
+            "https://github.com/nemo12232/YouStudy/releases/download/v1.1/YouStudy.apk",
+            parsed?.apkDownloadUrl
+        )
+        assertTrue(parsed?.releaseNotes?.contains("Новые задачи") == true)
+
+        // Same version -> null (no update popup)
+        assertEquals(null, AppUpdateParser.parseReleaseJson(releaseJson, "1.1"))
     }
 }

@@ -70,6 +70,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,6 +97,7 @@ import ru.shpargalka.grade8.data.model.ProgressBackup
 import ru.shpargalka.grade8.data.model.ReviewCandidate
 import ru.shpargalka.grade8.data.model.ReviewReason
 import ru.shpargalka.grade8.data.quiz.BlitzQuizScope
+import ru.shpargalka.grade8.data.updater.AppUpdateManager
 import ru.shpargalka.grade8.ui.AppUiState
 import ru.shpargalka.grade8.ui.BottomTab
 import ru.shpargalka.grade8.ui.DateChapterFilter
@@ -111,6 +113,7 @@ import ru.shpargalka.grade8.ui.components.squishClickable
 import ru.shpargalka.grade8.ui.paragraphTeaser
 import ru.shpargalka.grade8.ui.sheets.AboutSheet
 import ru.shpargalka.grade8.ui.sheets.AppMenuSheet
+import ru.shpargalka.grade8.ui.sheets.AppUpdateSheet
 import ru.shpargalka.grade8.ui.sheets.BlitzQuizSheet
 import ru.shpargalka.grade8.ui.sheets.CalculatorRequest
 import ru.shpargalka.grade8.ui.sheets.ChemistryReferenceSheet
@@ -144,6 +147,8 @@ fun HomeScreen(
     onImportJson: suspend (String) -> Result<ProgressBackup>
 ) {
     val hazeState = remember { HazeState() }
+    val homeContext = LocalContext.current
+    val updateState by AppUpdateManager.state.collectAsState()
     var showChemSheet by remember { mutableStateOf(false) }
     var showPhysicsConstantsSheet by remember { mutableStateOf(false) }
     var preselectedThermalSubstanceId by remember { mutableStateOf<String?>(null) }
@@ -846,6 +851,16 @@ fun HomeScreen(
             visible = showAboutSheet,
             hazeState = hazeState,
             onDismiss = { showAboutSheet = false }
+        )
+
+        // Liquid Glass In-App OTA Update Sheet (GitHub Releases)
+        AppUpdateSheet(
+            state = updateState,
+            hazeState = hazeState,
+            onUpdateClick = { info ->
+                AppUpdateManager.startDownloadAndInstall(homeContext, info)
+            },
+            onDismiss = { AppUpdateManager.dismissUpdate() }
         )
     }
 }
