@@ -16,5 +16,6 @@ captures/
 .DS_Store
 replay_pid*.log
 
-# Keep release APKs out of Git history (published via GitHub Releases)
+# Keep release APK at root tracked while ignoring temporary/other APKs
 *.apk
+!YouStudy-v1.0.apk

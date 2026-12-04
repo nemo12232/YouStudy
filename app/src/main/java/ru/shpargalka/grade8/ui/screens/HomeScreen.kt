@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
@@ -108,6 +109,7 @@ import ru.shpargalka.grade8.ui.components.TimelineDateRow
 import ru.shpargalka.grade8.ui.components.YouStudyCardSpacing
 import ru.shpargalka.grade8.ui.components.squishClickable
 import ru.shpargalka.grade8.ui.paragraphTeaser
+import ru.shpargalka.grade8.ui.sheets.AboutSheet
 import ru.shpargalka.grade8.ui.sheets.AppMenuSheet
 import ru.shpargalka.grade8.ui.sheets.BlitzQuizSheet
 import ru.shpargalka.grade8.ui.sheets.CalculatorRequest
@@ -150,6 +152,7 @@ fun HomeScreen(
     var showThermalSheet by remember { mutableStateOf(false) }
     var showHistoryCompare by remember { mutableStateOf(false) }
     var showLocalAiSheet by remember { mutableStateOf(false) }
+    var showAboutSheet by remember { mutableStateOf(false) }
     var showMenuSheet by remember { mutableStateOf(false) }
     var calcRequest by remember { mutableStateOf<CalculatorRequest?>(null) }
     var blitzScope by remember { mutableStateOf<BlitzQuizScope?>(null) }
@@ -705,6 +708,7 @@ fun HomeScreen(
             onOpenBlitz = { launchHeaderBlitz() },
             onOpenAiSheet = { showLocalAiSheet = true },
             onOpenMenu = { showMenuSheet = true },
+            onOpenAbout = { showAboutSheet = true },
             selectedTab = uiState.selectedTab,
             topicFilter = uiState.topicFilter,
             formulaFilter = uiState.formulaFilter,
@@ -836,6 +840,13 @@ fun HomeScreen(
             onImportJson = onImportJson,
             onDismiss = { showMenuSheet = false }
         )
+
+        // Liquid Glass About Project Sheet
+        AboutSheet(
+            visible = showAboutSheet,
+            hazeState = hazeState,
+            onDismiss = { showAboutSheet = false }
+        )
     }
 }
 
@@ -856,6 +867,7 @@ private fun TopFrostedHeader(
     onOpenBlitz: () -> Unit,
     onOpenAiSheet: () -> Unit,
     onOpenMenu: () -> Unit,
+    onOpenAbout: () -> Unit,
     selectedTab: BottomTab,
     topicFilter: TopicFilter,
     formulaFilter: FormulaFilter,
@@ -892,12 +904,12 @@ private fun TopFrostedHeader(
                     maxLines = 1
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
-
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)
                 ) {
                     if (showChemButton) {
                         Surface(
@@ -1111,6 +1123,25 @@ private fun TopFrostedHeader(
                                 modifier = Modifier.size(14.dp)
                             )
                         }
+                    }
+                }
+
+                // Info icon pinned to the top-right corner of HomeScreen header
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .squishClickable(onClick = onOpenAbout)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Info,
+                            contentDescription = "О проекте",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(17.dp)
+                        )
                     }
                 }
             }
