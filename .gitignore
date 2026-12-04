@@ -1,0 +1,20 @@
+# Source textbooks and PDF documents
+_books_source/
+*.pdf
+
+# Gradle / Android Studio / Kotlin caches & build artifacts
+.gradle/
+.kotlin/
+build/
+app/build/
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
+replay_pid*.log
+
+# Publish root release APK directly on GitHub
+!YouStudy-v1.0.apk
